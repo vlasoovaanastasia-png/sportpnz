@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>СпортПенза — агрегатор секций (максимальная версия)</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Яндекс.Карты API -->
+  <script src="https://api-maps.yandex.ru/2.1/?apikey=ваш-ключ-если-нужен&lang=ru_RU" type="text/javascript"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #f4f8fc;
+      color: #1a2b3e;
+      line-height: 1.5;
+    }
+    .header {
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,20,40,0.03);
+      border-bottom: 1px solid #dee9f2;
+      padding: 0.8rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #123c5c;
+    }
+    .logo i {
+      background: #123c5c;
+      color: white;
+      padding: 10px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+    }
+    .nav {
+      display: flex;
+      gap: 2rem;
+      font-weight: 500;
+      color: #2c4b6e;
+    }
+    .nav span {
+      cursor: pointer;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav span.active {
+      border-bottom-color: #1f6392;
+      color: #1f6392;
+    }
+    .user-btn {
+      background: #eef3f8;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1d4e77;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+    .hero {
+      background: linear-gradient(102deg, #dae9f5 0%, #ecf3fa 100%);
+      border-radius: 32px;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #c8ddec;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #0f2e46;
+      max-width: 500px;
+    }
+    .hero p {
+      color: #235577;
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+    .stats {
+      background: white;
+      border-radius: 50px;
+      padding: 1.2rem 2rem;
+      display: flex;
+      gap: 2.5rem;
+      box-shadow: 0 5px 15px rgba(0,45,70,0.05);
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #123f60;
+    }
+    /* информационные блоки */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .info-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem;
+      border: 1px solid #e0eefb;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .info-icon {
+      width: 60px;
+      height: 60px;
+      background: #e5f0fa;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #1d4e77;
+    }
+    .info-content h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+      color: #0e2d43;
+    }
+    .info-content p {
+      color: #4f6f8f;
+      font-size: 0.95rem;
+    }
+    /* панель фильтров */
+    .filter-panel {
+      background: white;
+      border-radius: 28px;
+      padding: 1.6rem 2rem;
+      margin: 2rem 0 2rem;
+      box-shadow: 0 8px 18px rgba(0,32,54,0.04);
+      border: 1px solid #cde0ee;
+    }
+    .search-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 3;
+      min-width: 250px;
+      background: #f0f7fd;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0.3rem 1.8rem;
+      border: 1px solid #c2d9ec;
+    }
+    .search-box i {
+      color: #3c6e96;
+      margin-right: 10px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      padding: 0.8rem 0;
+      font-size: 1rem;
+      outline: none;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 2.5rem;
+      align-items: center;
+    }
+    .filter-tag {
+      background: #e5f0fa;
+      border-radius: 40px;
+      padding: 0.45rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #1b4a72;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.1s;
+    }
+    .filter-tag.active {
+      background: #1b4a72;
+      color: white;
+      border-color: #123a58;
+    }
+    .filter-tag i {
+      font-size: 0.8rem;
+    }
+    .filter-block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .filter-label {
+      font-weight: 600;
+      color: #1b3a57;
+      min-width: 70px;
+    }
+    .btn-outline {
+      border: 1px solid #aec9e0;
+      border-radius: 40px;
+      background: white;
+      padding: 0.45rem 1.5rem;
+      font-weight: 500;
+      color: #1b4b75;
+      cursor: pointer;
+    }
+    /* сетка карточек */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2rem 0 1.2rem;
+    }
+    .section-header h2 {
+      font-size: 1.8rem;
+      color: #0e2d43;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+    .sport-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 35, 55, 0.04);
+      border: 1px solid #e0eefb;
+      transition: 0.15s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .sport-card:hover {
+      box-shadow: 0 15px 30px rgba(19, 67, 105, 0.1);
+      transform: translateY(-3px);
+    }
+    .card-img {
+      height: 160px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .img1 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img1.jpg'), url('img/img1.jpeg'), url('img/img1.png'), url('img/img1.webp'); }
+    .img2 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img2.jpg'), url('img/img2.jpeg'), url('img/img2.png'), url('img/img2.webp'); }
+    .img3 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img3.jpg'), url('img/img3.jpeg'), url('img/img3.png'), url('img/img3.webp'); }
+    .img4 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img4.jpg'), url('img/img4.jpeg'), url('img/img4.png'), url('img/img4.webp'); }
+    .img5 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img5.jpg'), url('img/img5.jpeg'), url('img/img5.png'), url('img/img5.webp'); }
+    .img6 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img6.jpg'), url('img/img6.jpeg'), url('img/img6.png'), url('img/img6.webp'); }
+    .img7 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img7.jpg'), url('img/img7.jpeg'), url('img/img7.png'), url('img/img7.webp'); }
+    .img8 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img8.jpg'), url('img/img8.jpeg'), url('img/img8.png'), url('img/img8.webp'); }
+    .img9 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img9.jpg'), url('img/img9.jpeg'), url('img/img9.png'), url('img/img9.webp'); }
+    .img10 { background-image: linear-gradient(0deg, #0a2942a0, #0a294270), url('img/img10.jpg'), url('img/img10.jpeg'), url('img/img10.png'), url('img/img10.webp'); }
+    
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffffdd;
+      backdrop-filter: blur(3px);
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #173e5c;
+    }
+    .card-content {
+      padding: 1.3rem 1.2rem 1rem;
+      flex: 1;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #122f47;
+    }
+    .address {
+      color: #406e92;
+      font-size: 0.9rem;
+      margin: 0.4rem 0 0.8rem;
+    }
+    .address i {
+      width: 20px;
+      color: #38658b;
+    }
+    .meta-row {
+      display: flex;
+      gap: 0.8rem 1.2rem;
+      flex-wrap: wrap;
+      margin: 0.8rem 0;
+      color: #2b5980;
+      font-size: 0.9rem;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.8rem 0;
+    }
+    .tag {
+      background: #ebf3fa;
+      border-radius: 30px;
+      padding: 0.2rem 0.9rem;
+      font-size: 0.8rem;
+      color: #1e4e76;
+    }
+    .free-tag {
+      background: #c3e0d4;
+      color: #0b4635;
+    }
+    .card-footer {
+      padding: 0.8rem 1.2rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e0edf8;
+      margin-top: auto;
+    }
+    .phone {
+      font-weight: 600;
+      color: #1d4b72;
+    }
+    .detail-link {
+      background: none;
+      border: none;
+      color: #1d6392;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 2px dotted #9fbcd4;
+      cursor: pointer;
+    }
+    /* карта */
+    .map-container {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 3rem 0;
+      border: 1px solid #e0eefb;
+    }
+    .map-container h2 {
+      font-size: 1.8rem;
+      color: #0e2d43;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #map {
+      width: 100%;
+      height: 450px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    /* дополнительные блоки */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    .feature-item {
+      background: white;
+      border-radius: 28px;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid #e0eefb;
+    }
+    .feature-icon {
+      font-size: 2.5rem;
+      color: #1d4e77;
+      margin-bottom: 1rem;
+    }
+    .feature-item h4 {
+      font-size: 1.3rem;
+      color: #0f2e46;
+      margin-bottom: 0.5rem;
+    }
+    .feature-item p {
+      color: #4f6f8f;
+    }
+    
+    /* НОВЫЕ БЛОКИ */
+    
+    /* Блок тренеров */
+    .coaches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    .coach-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid #e0eefb;
+    }
+    .coach-photo {
+      width: 100px;
+      height: 100px;
+      background: #d0e2f2;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #1d4e77;
+    }
+    .coach-name {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #122f47;
+    }
+    .coach-sport {
+      color: #4f6f8f;
+      margin: 0.3rem 0;
+    }
+    .coach-exp {
+      color: #1d6392;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    
+    /* Блок отзывов */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    .review-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      border: 1px solid #e0eefb;
+      position: relative;
+    }
+    .review-quote {
+      font-size: 4rem;
+      color: #cde0ee;
+      position: absolute;
+      top: 10px;
+      right: 20px;
+    }
+    .review-text {
+      font-size: 1rem;
+      font-style: italic;
+      color: #2c4b6e;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .review-author {
+      font-weight: 700;
+      color: #122f47;
+    }
+    .review-rating {
+      color: #ffb347;
+      margin-top: 0.5rem;
+    }
+    
+    /* Блог */
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    .blog-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #e0eefb;
+    }
+    .blog-img {
+      height: 160px;
+      background: #cde0ee;
+      background-size: cover;
+      background-position: center;
+    }
+    .blog-content {
+      padding: 1.5rem;
+    }
+    .blog-date {
+      color: #6b8aac;
+      font-size: 0.9rem;
+    }
+    .blog-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin: 0.5rem 0;
+      color: #122f47;
+    }
+    .blog-excerpt {
+      color: #4f6f8f;
+      margin-bottom: 1rem;
+    }
+    .blog-link {
+      color: #1d6392;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    
+    /* Расписание */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .schedule-item {
+      background: white;
+      border-radius: 20px;
+      padding: 1.2rem;
+      border-left: 4px solid #1d6392;
+      border: 1px solid #e0eefb;
+    }
+    .schedule-day {
+      font-weight: 700;
+      color: #122f47;
+      margin-bottom: 0.5rem;
+    }
+    .schedule-time {
+      color: #1d6392;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .schedule-sport {
+      color: #4f6f8f;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+    
+    /* Партнеры */
+    .partners-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3rem;
+      margin: 2rem 0;
+    }
+    .partner-item {
+      background: white;
+      width: 120px;
+      height: 120px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1d4e77;
+      border: 1px solid #e0eefb;
+      padding: 1rem;
+      text-align: center;
+    }
+    
+    /* Календарь событий */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .event-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      border: 1px solid #e0eefb;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .event-date {
+      background: #1d4e77;
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .event-day {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .event-month {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .event-info h4 {
+      color: #122f47;
+      margin-bottom: 0.3rem;
+    }
+    .event-info p {
+      color: #4f6f8f;
+      font-size: 0.9rem;
+    }
+    
+    /* Часто задаваемые вопросы */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .faq-item {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      border: 1px solid #e0eefb;
+    }
+    .faq-question {
+      font-weight: 700;
+      color: #122f47;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .faq-answer {
+      color: #4f6f8f;
+    }
+    
+    .block-title {
+      font-size: 1.8rem;
+      color: #0e2d43;
+      margin: 3rem 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .news-block {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 3rem 0;
+      border: 1px solid #e0eefb;
+    }
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+    .news-item {
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: 20px;
+    }
+    .news-date {
+      color: #6b8aac;
+      font-size: 0.9rem;
+    }
+    .news-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin: 0.5rem 0;
+      color: #122f47;
+    }
+    .footer {
+      max-width: 1400px;
+      margin: 3rem auto 1rem;
+      padding: 2rem;
+      border-top: 1px solid #cbdae7;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      color: #326589;
+    }
+    /* модальное окно */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,20,40,0.5);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      max-width: 500px;
+      width: 90%;
+      border-radius: 36px;
+      padding: 2rem;
+      box-shadow: 0 30px 50px #001e33;
+    }
+    .modal-content h3 {
+      font-size: 1.8rem;
+      color: #123350;
+      margin-bottom: 0.5rem;
+    }
+    .modal-close {
+      float: right;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+    .modal-detail {
+      margin: 1.5rem 0;
+    }
+    .modal-detail p {
+      margin: 0.8rem 0;
+      font-size: 1rem;
+    }
+    .modal-detail i {
+      width: 24px;
+      color: #1f5b87;
+    }
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .coaches-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo"><i class="fas fa-dumbbell"></i> СпортПенза <span style="font-size: 0.9rem; font-weight: 400; color:#5b7f9b;">молодёжный агрегатор</span></div>
+      <div class="nav">
+        <span class="active" onclick="document.getElementById('sections').scrollIntoView({behavior:'smooth'})">Секции</span>
+        <span onclick="document.getElementById('map-section').scrollIntoView({behavior:'smooth'})">Карта</span>
+        <span onclick="document.getElementById('coaches').scrollIntoView({behavior:'smooth'})">Тренеры</span>
+        <span onclick="document.getElementById('news').scrollIntoView({behavior:'smooth'})">Новости</span>
+        <span>Избранное</span>
+      </div>
+      <div class="user-btn"><i class="far fa-user" style="margin-right: 8px;"></i>Войти</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>Все спортивные секции Пензы для молодёжи</h1>
+        <p><i class="fas fa-check-circle" style="color:#1d6392;"></i> 10 проверенных организаций, бесплатные и платные</p>
+      </div>
+      <div class="stats">
+        <div class="stat-item"><span class="stat-num">10</span> <span style="color:#2b5e86;">секций</span></div>
+        <div class="stat-item"><span class="stat-num">5</span> <span style="color:#2b5e86;">видов спорта</span></div>
+        <div class="stat-item"><span class="stat-num">3</span> <span style="color:#2b5e86;">района</span></div>
+      </div>
+    </div>
+
+    <!-- Информационные блоки -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon"><i class="fas fa-medal"></i></div>
+        <div class="info-content">
+          <h3>6 школ олимпийского резерва</h3>
+          <p>Готовят чемпионов с 5 лет</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon"><i class="fas fa-clock"></i></div>
+        <div class="info-content">
+          <h3>Работают ежедневно</h3>
+          <p>С 8:00 до 21:00, есть группы выходного дня</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon"><i class="fas fa-ruble-sign"></i></div>
+        <div class="info-content">
+          <h3>7 бесплатных секций</h3>
+          <p>И 3 платные с абонементами от 1500₽</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon"><i class="fas fa-users"></i></div>
+        <div class="info-content">
+          <h3>Более 2000 воспитанников</h3>
+          <p>Ежегодно присоединяются 300+ новичков</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="search-row">
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Поиск: футбол, плавание, адрес..."></div>
+        <div class="btn-outline" id="resetFilters"><i class="fas fa-redo-alt"></i> Сброс</div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-block">
+          <span class="filter-label"><i class="fas fa-tag"></i> Вид:</span>
+          <span class="filter-tag active" data-filter="sport" data-value="all">Все</span>
+          <span class="filter-tag" data-filter="sport" data-value="swim">Плавание</span>
+          <span class="filter-tag" data-filter="sport" data-value="gym">Гимнастика</span>
+          <span class="filter-tag" data-filter="sport" data-value="football">Футбол</span>
+          <span class="filter-tag" data-filter="sport" data-value="fight">Единоборства</span>
+        </div>
+        <div class="filter-block">
+          <span class="filter-label"><i class="fas fa-map-pin"></i> Район:</span>
+          <span class="filter-tag active" data-filter="district" data-value="all">Все</span>
+          <span class="filter-tag" data-filter="district" data-value="lenin">Ленинский</span>
+          <span class="filter-tag" data-filter="district" data-value="pervom">Первомайский</span>
+          <span class="filter-tag" data-filter="district" data-value="zavod">Заводской</span>
+        </div>
+        <div class="filter-block">
+          <span class="filter-label"><i class="fas fa-coins"></i> Занятия:</span>
+          <span class="filter-tag active" data-filter="price" data-value="all">Любые</span>
+          <span class="filter-tag" data-filter="price" data-value="free">Бесплатные</span>
+          <span class="filter-tag" data-filter="price" data-value="paid">Платные</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Заголовок каталога -->
+    <div class="section-header" id="sections">
+      <h2><i class="fas fa-table-list" style="margin-right: 10px; color:#2b5e86;"></i>Секции Пензы</h2>
+      <span id="resultCount" style="background:#e1effa; padding:6px 18px; border-radius:40px;">10 секций</span>
+    </div>
+
+    <!-- Карточки секций -->
+    <div class="card-grid" id="cardContainer"></div>
+
+    <!-- Блок карты -->
+    <div class="map-container" id="map-section">
+      <h2><i class="fas fa-map-marked-alt" style="color:#1d5b8b;"></i> Секции на карте Пензы</h2>
+      <div id="map"></div>
+      <p style="margin-top: 1rem; color: #4f6f8f; text-align: center;">Нажмите на метку, чтобы увидеть название секции. Карта интерактивна.</p>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Тренерский состав -->
+    <h2 class="block-title" id="coaches"><i class="fas fa-chalkboard-teacher" style="color:#1d5b8b;"></i> Лучшие тренеры Пензы</h2>
+    <div class="coaches-grid">
+      <div class="coach-card">
+        <div class="coach-photo"><i class="fas fa-user-tie"></i></div>
+        <div class="coach-name">Иван Петров</div>
+        <div class="coach-sport">Плавание, СШОР водных видов</div>
+        <div class="coach-exp">Стаж 15 лет, МСМК</div>
+      </div>
+      <div class="coach-card">
+        <div class="coach-photo"><i class="fas fa-user-graduate"></i></div>
+        <div class="coach-name">Елена Смирнова</div>
+        <div class="coach-sport">Художественная гимнастика</div>
+        <div class="coach-exp">Стаж 12 лет, ЗМС</div>
+      </div>
+      <div class="coach-card">
+        <div class="coach-photo"><i class="fas fa-user-ninja"></i></div>
+        <div class="coach-name">Алексей Воронов</div>
+        <div class="coach-sport">Бокс, Дворец единоборств</div>
+        <div class="coach-exp">Стаж 20 лет, ЗТР</div>
+      </div>
+      <div class="coach-card">
+        <div class="coach-photo"><i class="fas fa-user"></i></div>
+        <div class="coach-name">Дмитрий Соколов</div>
+        <div class="coach-sport">Футбол, академия «Спартак»</div>
+        <div class="coach-exp">Стаж 8 лет, КМС</div>
+      </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Отзывы -->
+    <h2 class="block-title"><i class="fas fa-star" style="color:#ffb347;"></i> Что говорят родители и спортсмены</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-text">Отличная школа плавания! Ребенок ходит с удовольствием, тренер Иван Петров настоящий профессионал. Через полгода уже выполнил 3 юношеский разряд.</div>
+        <div class="review-author">Анна, мама Тимофея</div>
+        <div class="review-rating">★★★★★</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-text">Дворец единоборств — лучший выбор для мальчишек. Строгая дисциплина, хороший зал, бесплатные занятия. Сын занимается боксом, очень доволен.</div>
+        <div class="review-author">Сергей, папа Артема</div>
+        <div class="review-rating">★★★★★</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-text">Ходим в гимнастику им. Лавровой. Тренер Елена Смирнова — золото! Дочка стала гибкой, подтянутой, выступает на соревнованиях. Спасибо!</div>
+        <div class="review-author">Ольга, мама Полины</div>
+        <div class="review-rating">★★★★☆</div>
+      </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Расписание занятий -->
+    <h2 class="block-title"><i class="fas fa-calendar-alt" style="color:#1d5b8b;"></i> Расписание популярных секций</h2>
+    <div class="schedule-grid">
+      <div class="schedule-item">
+        <div class="schedule-day">Понедельник</div>
+        <div class="schedule-time">16:00 - 18:00</div>
+        <div class="schedule-sport">Плавание (7-10 лет)</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-day">Вторник</div>
+        <div class="schedule-time">17:00 - 19:00</div>
+        <div class="schedule-sport">Бокс (10-14 лет)</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-day">Среда</div>
+        <div class="schedule-time">15:30 - 17:30</div>
+        <div class="schedule-sport">Гимнастика (4-7 лет)</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-day">Четверг</div>
+        <div class="schedule-time">16:00 - 18:00</div>
+        <div class="schedule-sport">Футбол (8-12 лет)</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-day">Пятница</div>
+        <div class="schedule-time">17:00 - 19:00</div>
+        <div class="schedule-sport">Дзюдо (9-13 лет)</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-day">Суббота</div>
+        <div class="schedule-time">10:00 - 12:00</div>
+        <div class="schedule-sport">Шахматы (5-12 лет)</div>
+      </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Календарь событий -->
+    <h2 class="block-title"><i class="fas fa-calendar-week" style="color:#1d5b8b;"></i> Ближайшие события и соревнования</h2>
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-date"><span class="event-day">25</span><span class="event-month">фев</span></div>
+        <div class="event-info">
+          <h4>Открытое первенство по плаванию</h4>
+          <p>СШОР водных видов, начало в 10:00</p>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-date"><span class="event-day">28</span><span class="event-month">фев</span></div>
+        <div class="event-info">
+          <h4>Турнир по боксу памяти героев</h4>
+          <p>Дворец единоборств, 12:00</p>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-date"><span class="event-day">2</span><span class="event-month">мар</span></div>
+        <div class="event-info">
+          <h4>День открытых дверей в гимнастике</h4>
+          <p>СШОР им. Лавровой, бесплатные мастер-классы</p>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-date"><span class="event-day">5</span><span class="event-month">мар</span></div>
+        <div class="event-info">
+          <h4>Шахматный турнир "Белая ладья"</h4>
+          <p>Школа «Гамбит», регистрация с 10:00</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Блог/Статьи -->
+    <h2 class="block-title"><i class="fas fa-blog" style="color:#1d5b8b;"></i> Полезные статьи</h2>
+    <div class="blog-grid">
+      <div class="blog-card">
+        <div class="blog-img" style="background-image: url('https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?w=400')"></div>
+        <div class="blog-content">
+          <div class="blog-date">12 февраля 2026</div>
+          <div class="blog-title">Как выбрать вид спорта для ребенка</div>
+          <div class="blog-excerpt">Советы психолога и тренеров по выбору секции в зависимости от возраста и темперамента...</div>
+          <a href="#" class="blog-link">Читать далее →</a>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-img" style="background-image: url('https://images.unsplash.com/photo-1518611012118-696072013579?w=400')"></div>
+        <div class="blog-content">
+          <div class="blog-date">5 февраля 2026</div>
+          <div class="blog-title">Питание юного спортсмена</div>
+          <div class="blog-excerpt">Что должно быть в рационе ребенка, который занимается спортом 3-4 раза в неделю...</div>
+          <a href="#" class="blog-link">Читать далее →</a>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-img" style="background-image: url('https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=400')"></div>
+        <div class="blog-content">
+          <div class="blog-date">28 января 2026</div>
+          <div class="blog-title">Спортивная экипировка: на чем нельзя экономить</div>
+          <div class="blog-excerpt">Гайд по покупке формы для разных видов спорта в Пензе...</div>
+          <a href="#" class="blog-link">Читать далее →</a>
+        </div>
+      </div>
+    </div>
+
+ 
+
+    <!-- НОВЫЙ БЛОК: Часто задаваемые вопросы -->
+    <h2 class="block-title"><i class="fas fa-question-circle" style="color:#1d5b8b;"></i> Часто задаваемые вопросы</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-question"><i class="fas fa-question" style="color:#1d6392;"></i> Как записаться в секцию?</div>
+        <div class="faq-answer">Выберите подходящую секцию, нажмите "подробнее" и свяжитесь с тренером по телефону или через форму на сайте.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question"><i class="fas fa-question" style="color:#1d6392;"></i> Есть ли бесплатные секции?</div>
+        <div class="faq-answer">Да, у нас 7 бесплатных секций. Используйте фильтр "Бесплатные" чтобы увидеть их все.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question"><i class="fas fa-question" style="color:#1d6392;"></i> Со скольки лет можно заниматься?</div>
+        <div class="faq-answer">Есть секции для детей от 3 лет (плавание, гимнастика) и до 22 лет (бокс, борьба).</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question"><i class="fas fa-question" style="color:#1d6392;"></i> Нужна ли медсправка?</div>
+        <div class="faq-answer">Да, для зачисления необходима справка от педиатра об отсутствии противопоказаний.</div>
+      </div>
+    </div>
+
+    <!-- Блок новостей -->
+    <div class="news-block" id="news">
+      <h2 style="font-size: 1.8rem; color: #0e2d43;"><i class="fas fa-newspaper" style="margin-right: 10px;"></i>Новости спорта в Пензе</h2>
+      <div class="news-grid">
+        <div class="news-item">
+          <div class="news-date">15 февраля 2026</div>
+          <div class="news-title">СШОР гимнастики им. Лавровой объявляет набор</div>
+          <p style="color: #4f6f8f;">Девочки 4-7 лет приглашаются на просмотр 20 февраля</p>
+        </div>
+        <div class="news-item">
+          <div class="news-date">10 февраля 2026</div>
+          <div class="news-title">Дворец единоборств открыл секцию дзюдо</div>
+          <p style="color: #4f6f8f;">Бесплатные тренировки для детей 8-12 лет по вторникам и четвергам</p>
+        </div>
+        <div class="news-item">
+          <div class="news-date">5 февраля 2026</div>
+          <div class="news-title">Бассейн «Сура» приглашает на аквааэробику</div>
+          <p style="color: #4f6f8f;">Специальные группы для подростков с абонементом 1200₽/мес</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок "Почему мы" -->
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+        <h4>Проверенные секции</h4>
+        <p>Все организации имеют лицензии и работают официально</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+        <h4>Удобный поиск</h4>
+        <p>Фильтры по виду спорта, району и цене — быстро и просто</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-heart"></i></div>
+        <h4>Для всех возрастов</h4>
+        <p>Секции для детей от 3 лет и подростков до 22 лет</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>© СпортПенза — проект популяризации спорта среди молодёжи</span>
+    <span>
+      <i class="fab fa-vk" style="font-size: 1.4rem; margin: 0 0.5rem; cursor: pointer;"></i>
+      <i class="fab fa-telegram" style="font-size: 1.4rem; margin: 0 0.5rem; cursor: pointer;"></i>
+      <i class="fab fa-whatsapp" style="font-size: 1.4rem; margin: 0 0.5rem; cursor: pointer;"></i>
+    </span>
+  </div>
+
+  <!-- Модальное окно -->
+  <div class="modal" id="detailModal">
+    <div class="modal-content">
+      <span class="modal-close" id="closeModal">&times;</span>
+      <h3 id="modalTitle">СШОР водных видов</h3>
+      <div class="modal-detail" id="modalBody">
+        <p><i class="fas fa-map-marker-alt"></i> <span id="modalAddr">ул. Красная, 40</span></p>
+        <p><i class="fas fa-phone-alt"></i> <span id="modalPhone">32-10-85</span></p>
+        <p><i class="fas fa-user"></i> возраст: <span id="modalAge">7–18 лет</span></p>
+        <p><i class="fas fa-tags"></i> <span id="modalTags">плавание, прыжки в воду</span></p>
+        <p><i class="fas fa-info-circle"></i> <span id="modalPrice">Бесплатно</span></p>
+        <p style="margin-top:1rem; background: #e5f0fa; padding: 1rem; border-radius: 16px;">
+          <i class="fas fa-clock"></i> Расписание: пн-пт 15:00-20:00, сб 10:00-14:00<br>
+          <i class="fas fa-trainer"></i> Тренеры: мастера спорта, змс
+        </p>
+      </div>
+      <button style="background:#1c4e7a; color:white; border:none; padding:12px 24px; border-radius:60px; width:100%; font-weight:600;">Записаться через сайт</button>
+    </div>
+  </div>
+
+  <script>
+    // Данные секций
+    const sections = [
+      { id:1, title:'СШОР водных видов спорта', addr:'ул. Красная, 40', phone:'32-10-85', age:'7–18', sport:'swim', price:'free', district:'lenin', tags:['плавание','прыжки в воду'], img:'img1', badge:'СШОР', lat:53.195, lng:45.018 },
+      { id:2, title:'СШОР гимнастика им. Лавровой', addr:'пр. Строителей, 98', phone:'54-23-67', age:'4–17', sport:'gym', price:'free', district:'pervom', tags:['худ. гимнастика','спорт. гимнастика'], img:'img2', badge:'олимп.', lat:53.215, lng:45.042 },
+      { id:3, title:'ФК «Зенит‑Пенза»', addr:'ул. Лядова, 45', phone:'99-87-34', age:'6–16', sport:'football', price:'paid', district:'lenin', tags:['футбол','мини‑футбол'], img:'img3', badge:'частная', lat:53.205, lng:45.025 },
+      { id:4, title:'Дворец единоборств «Воейков»', addr:'ул. Попова, 38Б', phone:'56-34-21', age:'8–20', sport:'fight', price:'free', district:'zavod', tags:['бокс','самбо','дзюдо'], img:'img4', badge:'единоборства', lat:53.190, lng:44.995 },
+      { id:5, title:'СШ №1 им. Егорова (баскетбол)', addr:'ул. Мира, 62', phone:'45-67-89', age:'7–17', sport:'football', price:'free', district:'pervom', tags:['баскетбол','спортивные игры'], img:'img5', badge:'СШ №1', lat:53.210, lng:45.035 },
+      { id:6, title:'Шахматная школа «Гамбит»', addr:'ул. Московская, 89', phone:'22-33-44', age:'5–18', sport:'gym', price:'paid', district:'lenin', tags:['шахматы','интеллект'], img:'img6', badge:'кружок', lat:53.200, lng:45.022 },
+      { id:7, title:'СШОР бокса', addr:'ул. Попова, 40', phone:'56-34-22', age:'10–22', sport:'fight', price:'free', district:'zavod', tags:['бокс','кикбоксинг'], img:'img7', badge:'СШОР', lat:53.188, lng:44.997 },
+      { id:8, title:'Бассейн «Сура» (плавание)', addr:'ул. Гагарина, 16', phone:'68-12-37', age:'3–16', sport:'swim', price:'paid', district:'lenin', tags:['плавание','аквааэробика'], img:'img8', badge:'бассейн', lat:53.193, lng:45.028 },
+      { id:9, title:'Футбольная академия «Спартак»', addr:'ул. Кирова, 51', phone:'44-55-66', age:'7–15', sport:'football', price:'paid', district:'pervom', tags:['футбол','Спартак'], img:'img9', badge:'академия', lat:53.212, lng:45.038 },
+      { id:10, title:'Спортклуб «Олимп» (вольная борьба)', addr:'ул. Леонова, 3', phone:'77-88-99', age:'9–18', sport:'fight', price:'free', district:'zavod', tags:['вольная борьба','самбо'], img:'img10', badge:'муниципальный', lat:53.182, lng:45.002 },
+    ];
+
+    const cardContainer = document.getElementById('cardContainer');
+    const searchInput = document.getElementById('searchInput');
+    const resetBtn = document.getElementById('resetFilters');
+    const resultSpan = document.getElementById('resultCount');
+    const modal = document.getElementById('detailModal');
+    const closeModal = document.getElementById('closeModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalAddr = document.getElementById('modalAddr');
+    const modalPhone = document.getElementById('modalPhone');
+    const modalAge = document.getElementById('modalAge');
+    const modalTags = document.getElementById('modalTags');
+    const modalPrice = document.getElementById('modalPrice');
+
+    let currentFilters = { sport: 'all', district: 'all', price: 'all', search: '' };
+
+    function renderCards() {
+      const filtered = sections.filter(s => {
+        if (currentFilters.sport !== 'all' && s.sport !== currentFilters.sport) return false;
+        if (currentFilters.district !== 'all' && s.district !== currentFilters.district) return false;
+        if (currentFilters.price !== 'all' && s.price !== currentFilters.price) return false;
+        if (currentFilters.search) {
+          const q = currentFilters.search.toLowerCase();
+          return s.title.toLowerCase().includes(q) || 
+                 s.addr.toLowerCase().includes(q) || 
+                 s.tags.some(t => t.toLowerCase().includes(q));
+        }
+        return true;
+      });
+
+      resultSpan.innerText = filtered.length + ' секций';
+
+      if (filtered.length === 0) {
+        cardContainer.innerHTML = '<div style="grid-column:1/-1; background:#eaf2fa; border-radius: 60px; padding: 3rem; text-align:center; font-size:1.3rem; color:#245e83;">Ничего не найдено. Попробуйте сбросить фильтры.</div>';
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(s => {
+        const priceClass = s.price === 'free' ? 'free-tag' : '';
+        const priceText = s.price === 'free' ? 'бесплатно' : 'платно';
+        
+        html += `<div class="sport-card" data-id="${s.id}">
+          <div class="card-img ${s.img}"><span class="badge">${s.badge || 'секция'}</span></div>
+          <div class="card-content">
+            <div class="card-title">${s.title}</div>
+            <div class="address"><i class="fas fa-map-pin"></i> ${s.addr}</div>
+            <div class="meta-row">
+              <span><i class="fas fa-user"></i> ${s.age} лет</span> 
+              <span><i class="fas fa-phone-alt"></i> ${s.phone}</span>
+            </div>
+            <div class="tag-list">
+              ${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+              <span class="tag ${priceClass}">${priceText}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="phone"><i class="fas fa-phone"></i> ${s.phone}</span>
+            <button class="detail-link" data-id="${s.id}">подробнее</button>
+          </div>
+        </div>`;
+      });
+      cardContainer.innerHTML = html;
+
+      document.querySelectorAll('.detail-link').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(btn.dataset.id);
+          const sec = sections.find(s => s.id === id);
+          if (sec) {
+            modalTitle.innerText = sec.title;
+            modalAddr.innerText = sec.addr;
+            modalPhone.innerText = sec.phone;
+            modalAge.innerText = sec.age + ' лет';
+            modalTags.innerText = sec.tags.join(', ');
+            modalPrice.innerText = sec.price === 'free' ? 'Бесплатно' : 'Платно';
+            modal.classList.add('active');
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll('.filter-tag').forEach(tag => {
+      tag.addEventListener('click', (e) => {
+        const filterType = tag.dataset.filter;
+        if (!filterType) return;
+        const value = tag.dataset.value;
+        document.querySelectorAll(`.filter-tag[data-filter="${filterType}"]`).forEach(t => t.classList.remove('active'));
+        tag.classList.add('active');
+        
+        if (filterType === 'sport') currentFilters.sport = value;
+        else if (filterType === 'district') currentFilters.district = value;
+        else if (filterType === 'price') currentFilters.price = value;
+        
+        renderCards();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      currentFilters.search = e.target.value;
+      renderCards();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      currentFilters = { sport: 'all', district: 'all', price: 'all', search: '' };
+      searchInput.value = '';
+      document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.filter-tag[data-filter="sport"][data-value="all"], .filter-tag[data-filter="district"][data-value="all"], .filter-tag[data-filter="price"][data-value="all"]').forEach(t => t.classList.add('active'));
+      renderCards();
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.remove('active'));
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+
+    // Инициализация Яндекс.Карт
+    ymaps.ready(initMap);
+    
+    function initMap() {
+      const map = new ymaps.Map('map', {
+        center: [53.200, 45.020],
+        zoom: 12,
+        controls: ['zoomControl', 'fullscreenControl']
+      });
+
+      sections.forEach(section => {
+        const placemark = new ymaps.Placemark(
+          [section.lat, section.lng],
+          {
+            hintContent: section.title,
+            balloonContent: `
+              <strong>${section.title}</strong><br>
+              ${section.addr}<br>
+              ${section.tags.join(', ')}<br>
+              📞 ${section.phone}<br>
+              ${section.price === 'free' ? '🆓 Бесплатно' : '💰 Платно'}
+            `
+          },
+          {
+            preset: section.price === 'free' ? 'islands#greenDotIcon' : 'islands#blueDotIcon',
+            iconColor: section.price === 'free' ? '#1e8f5c' : '#1f6392'
+          }
+        );
+        map.geoObjects.add(placemark);
+      });
+    }
+
+    renderCards();
+  </script>
+</body> 
+</html>
